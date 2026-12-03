@@ -1,0 +1,36 @@
+[project]
+name = "swing-trading"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Carl Castello",email = "carl.castello96@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "django (>=6.1.4,<7.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry.group.dev.dependencies]
+mypy = "^2.4.1"
+pylint = "^4.1.5"
+
+[tool.mypy]
+python_version = "3.15"
+plugins = []
+check_untyped_defs = true
+warn_return_any = true
+warn_unused_ignores = true
+
+[tool.pylint.main]
+load-plugins = []
+django-settings-module = "config.settings"
+init-hook = "import sys; sys.path.insert(0, 'src')"
+
+[tool.pylint.format]
+max-line-length = 88
