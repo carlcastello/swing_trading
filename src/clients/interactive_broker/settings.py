@@ -1,4 +1,0 @@
-import os
-
-IBKR_WEBCLIENT_API_URL = f'{os.getenv('IBKR_WEBCLIENT_URL')}/v1/api'
-IBKR_TRADING_ACCOUNT = f'{os.getenv('IBKR_TRADING_ACCOUNT')}'

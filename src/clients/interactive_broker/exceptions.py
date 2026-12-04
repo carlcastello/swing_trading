@@ -1,3 +1,0 @@
-
-class IBKRClientException(Exception):
-    pass
