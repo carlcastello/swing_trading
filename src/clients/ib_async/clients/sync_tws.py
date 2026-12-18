@@ -2,7 +2,7 @@ import time
 from datetime import date, datetime
 from datetime import time as datetime_time
 from threading import Lock
-from typing import Iterable, Union
+from typing import Iterable, Optional, Union
 
 from ib_async import IB, Stock
 
@@ -23,7 +23,7 @@ class SyncTwsClient(HistoricalDataClient):
     ) -> None:
         self._client_id = client_id
         self._client = IB()
-        self._last_request_completed_at: float | None = None
+        self._last_request_completed_at: Optional[float] = None
 
     def connect(self) -> None:
         if self._client.isConnected():

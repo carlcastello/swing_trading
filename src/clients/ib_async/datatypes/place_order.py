@@ -151,7 +151,7 @@ class Order:
     # referenceChangeAmount: float = 0.0
     # referenceExchangeId: str = ""
     # adjustedOrderType: str = ""
-    # triggerPrice: float | Decimal | None = UNSET_DOUBLE
+    # triggerPrice: Optional[Union[float, Decimal]] = UNSET_DOUBLE
     # adjustedStopPrice: float | Decimal = UNSET_DOUBLE
     # adjustedStopLimitPrice: float | Decimal = UNSET_DOUBLE
     # adjustedTrailingAmount: float | Decimal = UNSET_DOUBLE

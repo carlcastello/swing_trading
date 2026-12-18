@@ -15,7 +15,7 @@ def datetime_now_with_timezone() -> datetime:
 
 # def get_nyse_market_hours(
 #     timestamp_date: date,
-# ) -> tuple[datetime, datetime] | None:
+# ) -> Optional[tuple[datetime, datetime]]:
 #     schedule = NYSE_CALENDAR.schedule(
 #         start_date=timestamp_date,
 #         end_date=timestamp_date,
