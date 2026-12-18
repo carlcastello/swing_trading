@@ -151,6 +151,9 @@ activemq-data/
 
 # Environments
 .env
+**/*.env
+!**/*.example.env
+!**/.env.example
 .envrc
 .venv
 env/
@@ -158,6 +161,11 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Track the container template directory, but not its local subdirectories.
+!env/
+env/**
+!env/*.example.env
 
 # Conda environments
 conda-meta/
@@ -225,3 +233,5 @@ __marimo__/
 
 # Local configuration files
 .vscode/*
+
+data/

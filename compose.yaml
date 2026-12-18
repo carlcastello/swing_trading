@@ -1,0 +1,73 @@
+name: swing-trading
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile
+  env_file:
+    - ${DB_ENV_FILE:-env/db.env}
+    - ${REDIS_ENV_FILE:-env/redis.env}
+    - ${OPENAI_ENV_FILE:-env/openai.env}
+    - ${SLACK_ENV_FILE:-env/slack.env}
+    - ${CLASSIFICATION_ENV_FILE:-env/classification.env}
+    - ${SEC_ENV_FILE:-env/sec.env}
+  volumes:
+    - ./src:/app/src
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  db:
+    container_name: swing-trading-postgres
+    image: postgres:17-alpine
+    env_file:
+      - ${DB_ENV_FILE:-env/db.env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    container_name: swing-trading-redis
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  web:
+    <<: *app
+    container_name: swing-trading-web
+    command:
+      - /bin/sh
+      - -c
+      - python src/manage.py migrate && python src/manage.py runserver 0.0.0.0:8000
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+
+  celery-worker:
+    <<: *app
+    container_name: swing-trading-celery-worker
+    command: ["celery", "-A", "config.celery", "worker", "--loglevel=INFO"]
+
+  slack-subscriber:
+    <<: *app
+    container_name: swing-trading-slack-subscriber
+    command: ["python", "src/manage.py", "run_subscribe_to_slack_events"]
+
+volumes:
+  postgres-data:
+  redis-data:

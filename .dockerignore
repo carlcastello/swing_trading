@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+env/
+.venv
+__pycache__
+*.py[cod]
+*.sqlite3
+*.log
+.coverage
+.mypy_cache
+.pytest_cache
+.ruff_cache
+dist
+build
