@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from enum import Enum, unique
+from typing import Optional
 
 
 @unique
@@ -50,7 +51,9 @@ class Currency(Enum):
 class SymbolSettings:
     id: str
     symbol: str
-    contract_id: int
+    company_name: str
+    contract_id: Optional[int]
     security_type: SecurityType
     exchange: Exchange
     currency: Currency
+    sec_id: Optional[str] = None

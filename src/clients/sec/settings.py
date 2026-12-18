@@ -1,0 +1,5 @@
+import os
+
+
+SEC_USER_AGENT = os.getenv("SEC_USER_AGENT")
+SEC_REQUEST_TIMEOUT_SECONDS = int(os.getenv("SEC_REQUEST_TIMEOUT_SECONDS", "30"))
