@@ -1,0 +1,2 @@
+class ClassificationValidationError(ValueError):
+    pass

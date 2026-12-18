@@ -10,6 +10,8 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import json
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -37,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'fundamental_analysis',
 ]
 
 MIDDLEWARE = [
@@ -72,13 +75,24 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+if os.getenv('POSTGRES_DB'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ['POSTGRES_DB'],
+            'USER': os.environ.get('POSTGRES_USER', ''),
+            'PASSWORD': os.environ.get('POSTGRES_PASSWORD', ''),
+            'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
+            'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+        }
     }
-}
-
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -125,3 +139,29 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+OPENAI_MODEL = os.getenv('OPENAI_MODEL', '')
+OPENAI_REQUEST_TIMEOUT = float(os.getenv('OPENAI_REQUEST_TIMEOUT', '120'))
+OPENAI_MAX_RETRIES = int(os.getenv('OPENAI_MAX_RETRIES', '3'))
+OPENAI_MAX_CONCURRENCY = int(os.getenv('OPENAI_MAX_CONCURRENCY', '3'))
+CLASSIFICATION_PROMPT_VERSION = os.getenv('CLASSIFICATION_PROMPT_VERSION', '1.0')
+CLASSIFICATION_SCHEMA_VERSION = os.getenv('CLASSIFICATION_SCHEMA_VERSION', '1.1')
+FACTUAL_SUMMARY_VERSION = os.getenv('FACTUAL_SUMMARY_VERSION', '1.0')
+NOVELTY_LOOKBACK_DAYS = int(os.getenv('NOVELTY_LOOKBACK_DAYS', '365'))
+CLASSIFICATION_MAX_OUTPUT_TOKENS = int(os.getenv('CLASSIFICATION_MAX_OUTPUT_TOKENS', '4000'))
+CLASSIFICATION_PROCESSING_TIMEOUT_SECONDS = int(
+    os.getenv('CLASSIFICATION_PROCESSING_TIMEOUT_SECONDS', '1800')
+)
+OPENAI_MODEL_PRICING = json.loads(os.getenv('OPENAI_MODEL_PRICING_JSON', '{}'))
+
+CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://localhost:6379/0')
+CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND', CELERY_BROKER_URL)
+
+if os.getenv('REDIS_URL'):
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': os.environ['REDIS_URL'],
+        }
+    }
+# Without REDIS_URL, Django keeps its default local-memory cache.
