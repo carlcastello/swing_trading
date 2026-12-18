@@ -1,0 +1,18 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div class="module">
+  <table>
+    <caption>Classification operations</caption>
+    <tbody>
+      <tr>
+        <th scope="row">
+          <a href="{% url 'symbol-settings-queue' %}">Queue symbol classifications</a>
+        </th>
+        <td>Select symbol settings and queue automatic or manual classifications.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{{ block.super }}
+{% endblock %}

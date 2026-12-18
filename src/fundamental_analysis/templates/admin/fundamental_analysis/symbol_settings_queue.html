@@ -1,0 +1,65 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a>
+  &rsaquo; Queue symbol classifications
+</div>
+{% endblock %}
+
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  <div class="module">
+    <table id="result_list">
+      <thead>
+        <tr>
+          <th scope="col">
+            <input id="select-all-symbols" type="checkbox" aria-label="Select all symbol settings">
+          </th>
+          <th scope="col">Symbol</th>
+          <th scope="col">Company</th>
+          <th scope="col">SEC ID</th>
+          <th scope="col">Exchange</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for setting in symbol_settings %}
+        <tr>
+          <td><input class="symbol-selection" type="checkbox" name="symbols" value="{{ setting.symbol }}"></td>
+          <th scope="row">{{ setting.symbol }}</th>
+          <td>{{ setting.company_name }}</td>
+          <td>{{ setting.sec_id|default:"—" }}</td>
+          <td>{{ setting.exchange.value }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No symbol settings are configured.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="submit-row">
+    <button type="submit" name="action" value="automatic">Queue automatic classification</button>
+    <button type="submit" name="action" value="manual">Queue manual classification</button>
+  </div>
+</form>
+
+<script>
+  const selectAll = document.getElementById("select-all-symbols");
+  const selections = Array.from(document.querySelectorAll(".symbol-selection"));
+
+  selectAll.addEventListener("change", () => {
+    selections.forEach((selection) => {
+      selection.checked = selectAll.checked;
+    });
+  });
+
+  selections.forEach((selection) => {
+    selection.addEventListener("change", () => {
+      selectAll.checked = selections.every((item) => item.checked);
+      selectAll.indeterminate = !selectAll.checked && selections.some((item) => item.checked);
+    });
+  });
+</script>
+{% endblock %}

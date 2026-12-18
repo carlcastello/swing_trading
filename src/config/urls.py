@@ -17,6 +17,13 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
+from fundamental_analysis.admin import symbol_settings_queue_view
+
 urlpatterns = [
+    path(
+        "admin/fundamental-analysis/symbol-settings/",
+        admin.site.admin_view(symbol_settings_queue_view),
+        name="symbol-settings-queue",
+    ),
     path('admin/', admin.site.urls),
 ]
